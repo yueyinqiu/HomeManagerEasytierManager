@@ -3,6 +3,9 @@
   pkgs,
   config,
 }:
+let
+  cfg = config.home-manager-easytier;
+in
 {
   options.home-manager-easytier = {
     enable = lib.mkEnableOption "EasyTier instances";
@@ -27,7 +30,7 @@
     instances = lib.mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule (
-          { name, ... }:
+          { name, config, ... }:
           {
             options = {
               rpcPort = lib.mkOption {
@@ -50,7 +53,7 @@
                     ''
                       mkdir -p "$out/bin"
                       makeWrapper \
-                        ${lib.getExe' config.home-manager-easytier.package "easytier-cli"} \
+                        ${lib.getExe' cfg.package "easytier-cli"} \
                         "$out/bin/easytier-cli-${name}" \
                         --add-flags ${lib.escapeShellArg "--rpc-portal 127.0.0.1:${toString config.rpcPort}"}
                     '';

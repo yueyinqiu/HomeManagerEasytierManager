@@ -1,7 +1,7 @@
 {
   lib,
   pkgs,
-  easytierPackage,
+  config,
 }:
 {
   options.home-manager-easytier = {
@@ -49,7 +49,9 @@
                     }
                     ''
                       mkdir -p "$out/bin"
-                      makeWrapper ${lib.getExe' easytierPackage "easytier-cli"} "$out/bin/easytier-cli-${name}" \
+                      makeWrapper \
+                        ${lib.getExe' config.home-manager-easytier.package "easytier-cli"} \
+                        "$out/bin/easytier-cli-${name}" \
                         --add-flags ${lib.escapeShellArg "--rpc-portal 127.0.0.1:${toString config.rpcPort}"}
                     '';
                 description = ''

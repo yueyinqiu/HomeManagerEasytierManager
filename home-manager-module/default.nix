@@ -9,7 +9,7 @@
     (import ./options.nix {
       lib = lib;
       pkgs = pkgs;
-      easytierPackage = config.home-manager-easytier.package;
+      config = config;
     })
   ];
 

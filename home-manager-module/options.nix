@@ -27,7 +27,7 @@
     instances = lib.mkOption {
       type = lib.types.attrsOf (
         lib.types.submodule (
-          { name, config, ... }:
+          { name, ... }:
           {
             options = {
               rpcPort = lib.mkOption {

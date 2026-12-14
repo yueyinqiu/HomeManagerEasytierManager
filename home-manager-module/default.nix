@@ -17,6 +17,7 @@
     import ./config.nix {
       config = config;
       lib = lib;
+      pkgs = pkgs;
     }
   );
 }

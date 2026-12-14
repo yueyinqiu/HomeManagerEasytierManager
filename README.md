@@ -183,26 +183,28 @@ Only `-w <url>/<token>` is required:
 
 ## Directories
 
-The state directory is managed by systemd, and everything else refers to it
-rather than to a separately computed path:
+Each service runs a generated wrapper script that creates the state directory,
+changes into it, and execs `easytier-core`:
 
-```nix
-StateDirectory = "easytier/easytier-<name>";
-WorkingDirectory = "%S/easytier/easytier-<name>";
-ExecStart = ... --state-dir %S/easytier/easytier-<name>;
+```sh
+mkdir -p <stateDirectory>
+cd <stateDirectory>
+exec easytier-core --rpc-portal 127.0.0.1:<rpcPort> --state-dir <stateDirectory> <extraArgs...>
 ```
 
-- `%S` is systemd's state directory root, i.e. the user manager's
-  `$XDG_STATE_HOME` (usually `~/.local/state`), used in both places.
-- Home Manager propagates its `xdg.stateHome` to the user manager, so the usual
-  path is `~/.local/state/easytier/easytier-<name>`.
-
-`--state-dir` is only used by EasyTier in config-server mode, for the machine
-ID; in normal `-c` mode it has no effect. The working directory matters for
+The state directory is `${config.xdg.stateHome}/easytier/easytier-<name>` (usually
+`~/.local/state/easytier/easytier-<name>`), and it is also passed as
+`--state-dir`. EasyTier only uses it in config-server mode, for the machine ID;
+in normal `-c` mode it has no effect. The working directory matters for
 relative paths in the EasyTier configuration: for example `[file_logger]` with
 no `dir` defaults to `.`, which would otherwise write `easytier.log` into your
 home directory. If `--state-dir` is not given, EasyTier defaults to
 `$XDG_DATA_HOME/easytier` or `~/.local/share/easytier`.
+
+The module deliberately does not use systemd's `StateDirectory=`: its directory
+creation is turned into a compatibility symlink when the state directory is
+missing while a directory of the same name exists under `~/.config`, which is
+exactly where users keep their environment files.
 
 ### Running without root
 
@@ -220,14 +222,14 @@ instead:
 
 ```nix
 instances.example.environmentFiles = [
-  "/home/alice/.config/easytier/example.env"
+  "/home/alice/.config/easytier-example/env"
 ];
 ```
 
-with `example.env` containing `ET_NETWORK_SECRET=...`. Note that EasyTier only
-merges `ET_*` overrides into configuration files in some cases (for example a
-single explicit `-c` file); with multiple config files the secret must be
-available to each instance by other means.
+with `env` containing `ET_NETWORK_SECRET=...`. Note that EasyTier only merges `ET_*`
+overrides into configuration files in some cases (for example a single
+explicit `-c` file); with multiple config files the secret must be available to
+each instance by other means.
 
 ## Managing instances
 

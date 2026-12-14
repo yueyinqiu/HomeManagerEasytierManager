@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
 }:
 
 let
@@ -18,15 +19,32 @@ in
   }) cfg.instances;
 
   home.packages =
-    lib.concatMap (item: lib.optional (item.cliPackage != null) item.cliPackage) (
-      lib.attrValues cfg.instances
-    )
+    lib.concatMap (
+      item: lib.optional (item.cliPackage != null) item.cliPackage
+    ) (lib.attrValues cfg.instances)
     ++ lib.optionals cfg.installPackage [ cfg.package ];
 
   systemd.user.services = lib.mapAttrs' (
     name: item:
     let
-      stateDirectory = "easytier/easytier-${name}";
+      stateDirectory = "${config.xdg.stateHome}/easytier/easytier-${name}";
+
+      args = [
+        (lib.getExe' cfg.package "easytier-core")
+        "--rpc-portal"
+        "127.0.0.1:${toString item.rpcPort}"
+        "--state-dir"
+        stateDirectory
+      ] ++ item.extraArgs;
+
+      runner = pkgs.writeShellApplication {
+        name = "easytier-${name}-run";
+        text = ''
+          mkdir -p ${lib.escapeShellArg stateDirectory}
+          cd ${lib.escapeShellArg stateDirectory}
+          exec ${lib.escapeShellArgs args}
+        '';
+      };
     in
     lib.nameValuePair "easytier-${name}" {
       Unit = {
@@ -34,20 +52,9 @@ in
       };
       Install.WantedBy = [ "default.target" ];
       Service = {
-        ExecStart = ''
-          ${
-            lib.hm.strings.escapeSystemdExecArgs [
-              (lib.getExe' cfg.package "easytier-core")
-              "--rpc-portal"
-              "127.0.0.1:${toString item.rpcPort}"
-            ]
-          } --state-dir %S/${stateDirectory} ${lib.hm.strings.escapeSystemdExecArgs item.extraArgs}
-        '';
-        EnvironmentFile = item.environmentFiles;
-        StateDirectory = stateDirectory;
-        WorkingDirectory = "%S/${stateDirectory}";
-
+        ExecStart = "${lib.getExe' runner "easytier-${name}-run"}";
         Restart = lib.mkDefault "on-failure";
+        EnvironmentFile = item.environmentFiles;
         PrivateTmp = lib.mkDefault true;
       };
     }

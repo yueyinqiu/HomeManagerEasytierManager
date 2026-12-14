@@ -28,9 +28,9 @@ in
     let
       stateDirectory = "easytier/easytier-${name}";
     in
-    lib.nameValuePair "home-manager-easytier-${name}" {
+    lib.nameValuePair "easytier-${name}" {
       Unit = {
-        Description = "home-manager-easytier Service ${name}";
+        Description = "EasyTier Daemon - ${name}";
       };
       Install.WantedBy = [ "default.target" ];
       Service = {

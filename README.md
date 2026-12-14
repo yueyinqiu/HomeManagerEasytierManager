@@ -3,7 +3,7 @@
 Home Manager module for managing [EasyTier](https://github.com/EasyTier/EasyTier)
 instances.
 
-Each declared instance gets a `home-manager-easytier-<name>` systemd
+Each declared instance gets an `easytier-<name>` systemd
 user service running `easytier-core`, a private state directory, a local RPC
 portal, and an `easytier-cli-<name>` command bound to that portal.
 
@@ -279,9 +279,9 @@ $ easytier-cli-example --instance-name other peer
 Service management uses `systemctl` / `journalctl`:
 
 ```console
-$ systemctl --user status home-manager-easytier-example
-$ systemctl --user restart home-manager-easytier-example
-$ journalctl --user -u home-manager-easytier-example
+$ systemctl --user status easytier-example
+$ systemctl --user restart easytier-example
+$ journalctl --user -u easytier-example
 ```
 
 ---
